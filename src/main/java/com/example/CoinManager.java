@@ -1,4 +1,4 @@
-package net.fabricmc.example;
+package com.example;
 
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryWrapper;
@@ -6,6 +6,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateManager;
+import net.minecraft.world.PersistentStateType;
 import net.minecraft.world.World;
 
 import java.util.HashMap;
@@ -37,7 +38,6 @@ public class CoinManager extends PersistentState {
         return false;
     }
 
-    @Override
     public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
         NbtCompound balancesNbt = new NbtCompound();
         balances.forEach((uuid, balance) -> balancesNbt.putInt(uuid.toString(), balance));
@@ -47,16 +47,23 @@ public class CoinManager extends PersistentState {
 
     public static CoinManager createFromNbt(NbtCompound tag, RegistryWrapper.WrapperLookup registryLookup) {
         CoinManager state = new CoinManager();
-        NbtCompound balancesNbt = tag.getCompound("balances");
-        for (String key : balancesNbt.getKeys()) {
-            state.balances.put(UUID.fromString(key), balancesNbt.getInt(key));
-        }
+        tag.getCompound("balances").ifPresent(balancesNbt -> {
+            for (String key : balancesNbt.getKeys()) {
+                balancesNbt.getInt(key).ifPresent(val -> state.balances.put(UUID.fromString(key), val));
+            }
+        });
         return state;
     }
 
+    private static final PersistentStateType<CoinManager> TYPE = new PersistentStateType<>(
+            "coinshop_data",
+            CoinManager::new,
+            CoinManager::createFromNbt,
+            null
+    );
+
     public static CoinManager getServerState(MinecraftServer server) {
         PersistentStateManager persistentStateManager = server.getWorld(World.OVERWORLD).getPersistentStateManager();
-        Type<CoinManager> type = new Type<>(CoinManager::new, CoinManager::createFromNbt, null);
-        return persistentStateManager.getOrCreate(type, "coinshop_data");
+        return persistentStateManager.getOrCreate(TYPE);
     }
 }
