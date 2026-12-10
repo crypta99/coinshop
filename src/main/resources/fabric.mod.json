@@ -7,12 +7,7 @@
 	"authors": [
 		"crypta99"
 	],
-	"contact": {
-		"homepage": "https://fabricmc.net",
-		"sources": "https://github.com"
-	},
 	"license": "CC0-1.0",
-	"icon": "assets/modid/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
@@ -24,7 +19,7 @@
 	},
 	"depends": {
 		"fabricloader": ">=0.16.0",
-		"minecraft": "~1.21.1",
+		"minecraft": "~1.21.5",
 		"java": ">=21",
 		"fabric-api": "*"
 	}
